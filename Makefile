@@ -181,8 +181,10 @@ oc-commands: K8S_CLI_BIN=oc
 oc-commands: commands ## Generate oc plugins and add them to build folder
 
 .PHONY: install-commands
-install-commands: commands ## Generate plugins and add them to /usr/bin/
-	sudo cp -a ./build/. /usr/bin/
+install-commands: commands
+	sudo install -m 0755 \
+		./build/$(K8S_CLI_BIN)-netobserv \
+		/usr/local/bin/$(K8S_CLI_BIN)-netobserv
 
 .PHONY: docs
 docs: oc-commands ## Generate asciidoc
@@ -192,10 +194,12 @@ docs: oc-commands ## Generate asciidoc
 update-config: ## Update config from operator repo
 	./scripts/update-config.sh
 
-.PHONY: release
-release: clean ## Generate tar.gz containing krew plugin
+.PHONY: krew-release
+krew-release: clean ## Generate tar.gz containing krew plugin
 	$(MAKE) KREW_PLUGIN=true kubectl-commands
 	tar -czf netobserv-cli.tar.gz LICENSE ./build/netobserv
+	mkdir -p release-assets
+	mv netobserv-cli.tar.gz release-assets/
 
 .PHONY: create-kind-cluster
 create-kind-cluster: prereqs ## Create a kind cluster
